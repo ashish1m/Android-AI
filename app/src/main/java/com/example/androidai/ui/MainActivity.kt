@@ -1,10 +1,9 @@
-package com.example.androidai
+package com.example.androidai.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.androidai.ui.MainViewModel
 import com.example.androidai.ui.greeting.GreetingScreen
 import com.example.androidai.ui.theme.AndroidAITheme
 import com.google.firebase.Firebase
