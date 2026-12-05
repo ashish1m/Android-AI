@@ -50,6 +50,8 @@ dependencies {
     //Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.debug)
 
     testImplementation(libs.junit)
 
