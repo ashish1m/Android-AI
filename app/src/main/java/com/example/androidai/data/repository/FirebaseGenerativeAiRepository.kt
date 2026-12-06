@@ -8,13 +8,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 interface GenerativeModelDataSource {
     suspend fun countTokens(prompt: String): Int
     fun generateContentStream(prompt: String): Flow<String?>
 }
 
-class FirebaseGenerativeModelDataSource(
+class FirebaseGenerativeModelDataSource @Inject constructor(
     private val model: GenerativeModel
 ) : GenerativeModelDataSource {
     override suspend fun countTokens(prompt: String): Int =
@@ -24,7 +25,7 @@ class FirebaseGenerativeModelDataSource(
         model.generateContentStream(prompt).map { it.text }
 }
 
-class FirebaseGenerativeAiRepository(
+class FirebaseGenerativeAiRepository @Inject constructor(
     private val dataSource: GenerativeModelDataSource,
     private val dispatchers: CoroutineDispatchers
 ) : GenerativeAiRepository {

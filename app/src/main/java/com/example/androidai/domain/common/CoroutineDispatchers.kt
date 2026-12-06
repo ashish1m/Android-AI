@@ -2,6 +2,7 @@ package com.example.androidai.domain.common
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import javax.inject.Inject
 
 interface CoroutineDispatchers {
     val main: CoroutineDispatcher
@@ -9,7 +10,7 @@ interface CoroutineDispatchers {
     val default: CoroutineDispatcher
 }
 
-class DefaultCoroutineDispatchers : CoroutineDispatchers {
+class DefaultCoroutineDispatchers @Inject constructor() : CoroutineDispatchers {
     override val main: CoroutineDispatcher = Dispatchers.Main
     override val io: CoroutineDispatcher = Dispatchers.IO
     override val default: CoroutineDispatcher = Dispatchers.Default

@@ -36,8 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.androidai.R
 import com.example.androidai.ui.MainViewModel
 import com.example.androidai.ui.PromptUiState
@@ -46,7 +46,7 @@ import java.util.Locale
 
 @Composable
 fun GreetingScreen(
-    viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
+    viewModel: MainViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var promptText by rememberSaveable { mutableStateOf("") }

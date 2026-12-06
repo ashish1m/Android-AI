@@ -1,22 +1,17 @@
 package com.example.androidai.ui
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.androidai.data.repository.FirebaseGenerativeAiRepository
-import com.example.androidai.data.repository.FirebaseGenerativeModelDataSource
-import com.example.androidai.domain.common.DefaultCoroutineDispatchers
 import com.example.androidai.domain.usecase.CountPromptTokensUseCase
 import com.example.androidai.domain.usecase.StreamPromptResponseUseCase
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 import kotlin.time.DurationUnit
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -35,7 +30,8 @@ sealed interface PromptUiState {
     data class Error(val errorMessage: String) : PromptUiState
 }
 
-class MainViewModel(
+@HiltViewModel
+class MainViewModel @Inject constructor(
     private val countPromptTokens: CountPromptTokensUseCase,
     private val streamPromptResponse: StreamPromptResponseUseCase,
     private val timeSource: TimeSource = TimeSource.Monotonic
@@ -128,27 +124,5 @@ class MainViewModel(
             else -> Unit
         }
         job.cancel()
-    }
-
-    companion object {
-        private const val MODEL_NAME = "gemini-3.6-flash"
-
-        val Factory: ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel(MODEL_NAME)
-                val dispatchers = DefaultCoroutineDispatchers()
-                val repository = FirebaseGenerativeAiRepository(
-                    dataSource = FirebaseGenerativeModelDataSource(model),
-                    dispatchers = dispatchers
-                )
-                return MainViewModel(
-                    countPromptTokens = CountPromptTokensUseCase(repository),
-                    streamPromptResponse = StreamPromptResponseUseCase(repository),
-                    timeSource = TimeSource.Monotonic
-                ) as T
-            }
-        }
     }
 }
