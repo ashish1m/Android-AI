@@ -46,7 +46,8 @@ import java.util.Locale
 
 @Composable
 fun GreetingScreen(
-    viewModel: MainViewModel = hiltViewModel()
+    modifier: Modifier = Modifier,
+    viewModel: MainViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var promptText by rememberSaveable { mutableStateOf("") }
@@ -60,7 +61,8 @@ fun GreetingScreen(
             keyboardController?.hide()
             viewModel.sendPrompt(promptText)
         },
-        onCancelClick = viewModel::cancelStreaming
+        onCancelClick = viewModel::cancelStreaming,
+        modifier = modifier,
     )
 }
 
