@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,7 +17,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
@@ -30,24 +32,51 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.androidai.R
 import com.example.androidai.ui.MainViewModel
 import com.example.androidai.ui.PromptUiState
 import com.example.androidai.ui.theme.AndroidAITheme
+import java.util.Locale
 
 @Composable
-fun GreetingScreen(viewModel: MainViewModel = viewModel()) {
+fun GreetingScreen(
+    viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var promptText by rememberSaveable { mutableStateOf("") }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val isLoading = uiState is PromptUiState.Loading
+    GreetingContent(
+        uiState = uiState,
+        promptText = promptText,
+        onPromptChange = { promptText = it },
+        onSendClick = {
+            keyboardController?.hide()
+            viewModel.sendPrompt(promptText)
+        },
+        onCancelClick = viewModel::cancelStreaming
+    )
+}
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+@Composable
+fun GreetingContent(
+    uiState: PromptUiState,
+    promptText: String,
+    onPromptChange: (String) -> Unit,
+    onSendClick: () -> Unit,
+    onCancelClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isStreaming = uiState is PromptUiState.Loading ||
+        (uiState as? PromptUiState.Success)?.isStreaming == true
+
+    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
@@ -57,59 +86,58 @@ fun GreetingScreen(viewModel: MainViewModel = viewModel()) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                text = "Ask Gemini",
+                text = stringResource(R.string.ask_gemini_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
 
             OutlinedTextField(
                 value = promptText,
-                onValueChange = { promptText = it },
-                label = { Text("Enter prompt") },
-                placeholder = { Text("Type your message here...") },
+                onValueChange = onPromptChange,
+                label = { Text(stringResource(R.string.prompt_label)) },
+                placeholder = { Text(stringResource(R.string.prompt_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading,
+                enabled = !isStreaming,
                 singleLine = false,
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(
                     onSend = {
-                        if (promptText.isNotBlank() && !isLoading) {
-                            keyboardController?.hide()
-                            viewModel.sendPrompt(promptText)
+                        if (promptText.isNotBlank() && !isStreaming) {
+                            onSendClick()
                         }
                     },
                 ),
             )
 
-            Button(
-                onClick = {
-                    if (promptText.isNotBlank() && !isLoading) {
-                        keyboardController?.hide()
-                        viewModel.sendPrompt(promptText)
-                    }
-                },
-                modifier = Modifier.align(Alignment.End),
-                enabled = promptText.isNotBlank() && !isLoading,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .height(18.dp)
-                            .width(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
+                if (isStreaming) {
+                    OutlinedButton(onClick = onCancelClick) {
+                        Text(stringResource(R.string.cancel_button))
+                    }
                 }
-                Text(if (isLoading) "Sending..." else "Send")
+
+                Button(
+                    onClick = {
+                        if (promptText.isNotBlank() && !isStreaming) {
+                            onSendClick()
+                        }
+                    },
+                    enabled = promptText.isNotBlank() && !isStreaming,
+                ) {
+                    Text(stringResource(R.string.send_button))
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            when (val state = uiState) {
+            when (uiState) {
                 is PromptUiState.Initial -> {
                     Text(
-                        text = "Type a prompt above and tap Send to get a response from Gemini.",
+                        text = stringResource(R.string.initial_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -122,73 +150,113 @@ fun GreetingScreen(viewModel: MainViewModel = viewModel()) {
                     ) {
                         CircularProgressIndicator()
                         Text(
-                            text = "Counting tokens and generating reply...",
+                            text = stringResource(R.string.loading_message),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
 
                 is PromptUiState.Success -> {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = "Gemini Reply",
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                SuggestionChip(
-                                    onClick = {},
-                                    label = {
-                                        Text(
-                                            text = "Tokens: ${state.tokenCount}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                        )
-                                    },
-                                )
-                            }
-                            Text(
-                                text = state.responseText,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
-                    }
+                    ReplyCard(state = uiState)
                 }
 
                 is PromptUiState.Error -> {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                        ),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "Error",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = state.errorMessage,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                            )
-                        }
-                    }
+                    ErrorCard(errorMessage = uiState.errorMessage)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReplyCard(state: PromptUiState.Success) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.gemini_reply_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (state.isStreaming) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                }
+                SuggestionChip(
+                    onClick = {},
+                    label = {
+                        Text(
+                            text = stringResource(R.string.tokens_label, state.tokenCount),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
+                )
+            }
+            Text(
+                text = state.responseText,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+
+            val ttftMillis = state.ttftMillis
+            if (ttftMillis != null) {
+                HorizontalDivider()
+                val metricsText = if (state.totalSeconds != null) {
+                    stringResource(
+                        R.string.metrics_complete,
+                        ttftMillis,
+                        String.format(Locale.US, "%.2f", state.totalSeconds),
+                    )
+                } else {
+                    stringResource(R.string.metrics_streaming, ttftMillis)
+                }
+                Text(
+                    text = metricsText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorCard(errorMessage: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.error_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = errorMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
         }
     }
 }
@@ -197,6 +265,18 @@ fun GreetingScreen(viewModel: MainViewModel = viewModel()) {
 @Composable
 fun GreetingPreview() {
     AndroidAITheme {
-        GreetingScreen()
+        GreetingContent(
+            uiState = PromptUiState.Success(
+                responseText = "Kotlin is a modern, concise, and safe programming language.",
+                tokenCount = 12,
+                isStreaming = false,
+                ttftMillis = 240L,
+                totalSeconds = 1.42,
+            ),
+            promptText = "Tell me about Kotlin",
+            onPromptChange = {},
+            onSendClick = {},
+            onCancelClick = {},
+        )
     }
 }

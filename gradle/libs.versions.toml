@@ -10,6 +10,8 @@ kotlin = "2.5.0"
 composeBom = "2026.02.01"
 googleServices = "4.6.0"
 firebaseBom = "35.2.0"
+coroutinesTest = "1.11.0"
+turbine = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -34,6 +36,8 @@ firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics
 firebase-ai = { group = "com.google.firebase", name = "firebase-ai"}
 firebase-appcheck = { group = "com.google.firebase", name = "firebase-appcheck"}
 firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug"}
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

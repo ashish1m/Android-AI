@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">AndroidAI</string>
+    <string name="ask_gemini_title">Ask Gemini</string>
+    <string name="prompt_label">Enter prompt</string>
+    <string name="prompt_placeholder">Type your message here…</string>
+    <string name="send_button">Send</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="initial_hint">Type a prompt above and tap Send to get a response from Gemini.</string>
+    <string name="loading_message">Counting tokens and generating reply…</string>
+    <string name="gemini_reply_title">Gemini Reply</string>
+    <string name="tokens_label">Tokens: %1$d</string>
+    <string name="metrics_streaming">TTFT: %1$d ms · Streaming…</string>
+    <string name="metrics_complete">TTFT: %1$d ms · Total: %2$s s</string>
+    <string name="error_title">Error</string>
 </resources>
