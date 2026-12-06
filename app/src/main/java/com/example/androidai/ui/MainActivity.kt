@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.androidai.R
 import com.example.androidai.ui.greeting.GreetingScreen
+import com.example.androidai.ui.roast.RoastMyCodeScreen
 import com.example.androidai.ui.sampling.SamplingPlaygroundScreen
 import com.example.androidai.ui.theme.AndroidAITheme
 import com.google.firebase.Firebase
@@ -34,6 +35,7 @@ import dagger.hilt.android.AndroidEntryPoint
 private enum class AppTab(@param:StringRes val labelRes: Int) {
     AskGemini(R.string.tab_ask_gemini),
     SamplingPlayground(R.string.tab_sampling_playground),
+    RoastMyCode(R.string.tab_roast_my_code),
 }
 
 @AndroidEntryPoint
@@ -88,6 +90,7 @@ private fun AndroidAiApp() {
             when (selectedTab) {
                 AppTab.AskGemini -> GreetingScreen()
                 AppTab.SamplingPlayground -> SamplingPlaygroundScreen()
+                AppTab.RoastMyCode -> RoastMyCodeScreen()
             }
         }
     }

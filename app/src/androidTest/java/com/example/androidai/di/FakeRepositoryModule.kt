@@ -1,6 +1,9 @@
 package com.example.androidai.di
 
 import com.example.androidai.domain.repository.GenerativeAiRepository
+import com.example.androidai.domain.repository.RoastClientFactory
+import com.example.androidai.domain.repository.RoastCodeClient
+import com.example.androidai.domain.service.Style
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.components.SingletonComponent
@@ -21,6 +24,13 @@ class FakeAndroidGenerativeAiRepository @Inject constructor() : GenerativeAiRepo
         flowOf(*responseChunks.toTypedArray())
 }
 
+@Singleton
+class FakeAndroidRoastClientFactory @Inject constructor() : RoastClientFactory {
+    override fun create(style: Style): RoastCodeClient = RoastCodeClient {
+        flowOf("Roast: Test roast.\nFix: val x = 1\nScore: 8/10")
+    }
+}
+
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
@@ -33,4 +43,10 @@ abstract class FakeRepositoryModule {
     abstract fun bindGenerativeAiRepository(
         impl: FakeAndroidGenerativeAiRepository
     ): GenerativeAiRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRoastClientFactory(
+        impl: FakeAndroidRoastClientFactory
+    ): RoastClientFactory
 }

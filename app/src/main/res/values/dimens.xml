@@ -7,4 +7,8 @@
     <dimen name="percentage_label_width">56dp</dimen>
     <dimen name="probability_bar_height">18dp</dimen>
     <dimen name="bar_corner_radius">9dp</dimen>
+    <dimen name="roast_button_min_height">52dp</dimen>
+    <dimen name="roast_card_corner_radius">16dp</dimen>
+    <dimen name="roast_code_block_corner_radius">10dp</dimen>
+    <dimen name="roast_card_padding">20dp</dimen>
 </resources>
