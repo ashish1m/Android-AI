@@ -2,12 +2,14 @@ package com.example.androidai.di
 
 import com.example.androidai.domain.repository.GenerativeAiRepository
 import com.example.androidai.domain.repository.InterviewSessionFactory
+import com.example.androidai.domain.repository.QuizRepository
 import com.example.androidai.domain.repository.RoastClientFactory
 import com.example.androidai.domain.usecase.AskInitialInterviewQuestionUseCase
 import com.example.androidai.domain.usecase.CountPromptTokensUseCase
 import com.example.androidai.domain.usecase.CreateInterviewSessionUseCase
 import com.example.androidai.domain.usecase.EvaluateFinalInterviewTurnUseCase
 import com.example.androidai.domain.usecase.EvaluateSamplingUseCase
+import com.example.androidai.domain.usecase.GenerateQuizUseCase
 import com.example.androidai.domain.usecase.ParseRoastResponseUseCase
 import com.example.androidai.domain.usecase.ParseScorecardUseCase
 import com.example.androidai.domain.usecase.PickSampleWordsUseCase
@@ -42,6 +44,11 @@ object UseCaseModule {
     fun provideCreateInterviewSessionUseCase(
         sessionFactory: InterviewSessionFactory,
     ) = CreateInterviewSessionUseCase(sessionFactory)
+
+    @Provides
+    fun provideGenerateQuizUseCase(
+        quizRepository: QuizRepository,
+    ) = GenerateQuizUseCase(quizRepository)
 
     @Provides
     fun provideAskInitialInterviewQuestionUseCase() = AskInitialInterviewQuestionUseCase()

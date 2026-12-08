@@ -3,6 +3,7 @@ package com.example.androidai.ui.crorepati
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface AiCrorepatiUiEvent {
     data class ShowMessage(val message: String) : AiCrorepatiUiEvent
+    data class ShareText(val text: String) : AiCrorepatiUiEvent
 }
 
 @HiltViewModel
@@ -28,6 +30,10 @@ class AiCrorepatiViewModel @Inject constructor(
 
     private val _events = Channel<AiCrorepatiUiEvent>(Channel.BUFFERED)
     val events: Flow<AiCrorepatiUiEvent> = _events.receiveAsFlow()
+
+    private val _reportedWrongQuestions = mutableListOf<ReportedWrongQuestion>()
+    val reportedWrongQuestions: List<ReportedWrongQuestion>
+        get() = _reportedWrongQuestions.toList()
 
     fun selectPresetTopic(topic: String) {
         val state = _uiState.value
@@ -52,25 +58,40 @@ class AiCrorepatiViewModel @Inject constructor(
         val topic = state.activeTopic
         if (state.screen != CrorepatiScreen.Topic || state.isLoading || topic.isBlank()) return
 
-        _uiState.value = state.copy(isLoading = true)
+        _uiState.value = state.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
             delay(LOADING_DELAY)
-            val loadedQuestions = quizProvider.getQuestions(topic)
-            _uiState.value = _uiState.value.copy(
-                screen = CrorepatiScreen.Question,
-                isLoading = false,
-                questions = loadedQuestions,
-                currentQuestionIndex = 0,
-                selectedOptionIndex = null,
-                eliminatedOptionIndices = emptySet(),
-                fiftyFiftyUsed = false,
-                askAiUsed = false,
-                aiHintMessage = null,
-                hasReportedCurrentQuestion = false,
-                correctCount = 0,
-                missedQuestion = null,
-                wonPrize = AiCrorepatiUiState.ZERO_PRIZE,
-            )
+            val loadedQuestions = try {
+                quizProvider.getQuestions(topic)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }
+            if (loadedQuestions.isNullOrEmpty()) {
+                _uiState.value = _uiState.value.copy(
+                    screen = CrorepatiScreen.Topic,
+                    isLoading = false,
+                    errorMessage = INVALID_QUESTIONS_MESSAGE,
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    screen = CrorepatiScreen.Question,
+                    isLoading = false,
+                    errorMessage = null,
+                    questions = loadedQuestions,
+                    currentQuestionIndex = 0,
+                    selectedOptionIndex = null,
+                    eliminatedOptionIndices = emptySet(),
+                    fiftyFiftyUsed = false,
+                    askAiUsed = false,
+                    aiHintMessage = null,
+                    hasReportedCurrentQuestion = false,
+                    correctCount = 0,
+                    missedQuestion = null,
+                    wonPrize = AiCrorepatiUiState.ZERO_PRIZE,
+                )
+            }
         }
     }
 
@@ -143,15 +164,54 @@ class AiCrorepatiViewModel @Inject constructor(
         val question = state.currentQuestion ?: return
         _uiState.value = state.copy(
             askAiUsed = true,
-            aiHintMessage = question.aiHint,
+            aiHintMessage = question.aiHint.ifBlank { "Asking AI for a hint..." },
         )
+        viewModelScope.launch {
+            val hint = try {
+                quizProvider.getHint(state.activeTopic, question)
+                    ?.takeIf { it.isNotBlank() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }
+            val current = _uiState.value
+            if (current.screen == CrorepatiScreen.Question &&
+                current.currentQuestion == question &&
+                current.askAiUsed
+            ) {
+                _uiState.value = current.copy(
+                    aiHintMessage = hint
+                        ?: question.aiHint.ifBlank { "I couldn't come up with a hint. Try again later." },
+                )
+            }
+        }
     }
 
     fun reportWrongAnswer() {
         val state = _uiState.value
-        if (state.screen != CrorepatiScreen.Question || state.hasReportedCurrentQuestion) return
+        val question = state.currentQuestion
+        if (state.screen != CrorepatiScreen.Question ||
+            state.hasReportedCurrentQuestion ||
+            question == null
+        ) return
+        _reportedWrongQuestions += ReportedWrongQuestion(
+            topic = state.activeTopic,
+            question = question,
+        )
         _uiState.value = state.copy(hasReportedCurrentQuestion = true)
         _events.trySend(AiCrorepatiUiEvent.ShowMessage(REPORT_CONFIRMATION_MESSAGE))
+    }
+
+    fun shareText() {
+        val state = _uiState.value
+        val text = """
+            I reached ${state.wonPrize} on my AI Crorepati 💰
+            Topic: ${state.activeTopic}
+            Can you beat me?
+            #31DaysOfAndroidAI
+        """.trimIndent()
+        _events.trySend(AiCrorepatiUiEvent.ShareText(text))
     }
 
     fun playAgain() {
@@ -162,12 +222,9 @@ class AiCrorepatiViewModel @Inject constructor(
         )
     }
 
-    fun onShareError(message: String) {
-        _events.trySend(AiCrorepatiUiEvent.ShowMessage(message))
-    }
-
     private companion object {
         val LOADING_DELAY = 900.milliseconds
         const val REPORT_CONFIRMATION_MESSAGE = "Thanks! Reported this question for review."
+        const val INVALID_QUESTIONS_MESSAGE = "Those questions didn't pass our checks. Try again."
     }
 }

@@ -410,7 +410,7 @@ private fun QuestionScreenDarkPreview() {
             questionNumber = 7,
             totalQuestions = 10,
             currentPrize = "₹1,00,000",
-            question = FakeQuiz.getQuestions("Cricket")[6],
+            question = PreviewQuizData.questions("Cricket")[6],
             selectedOptionIndex = null,
             eliminatedOptionIndices = emptySet(),
             fiftyFiftyUsed = false,
@@ -434,7 +434,7 @@ private fun QuestionScreenLightPreview() {
             questionNumber = 7,
             totalQuestions = 10,
             currentPrize = "₹1,00,000",
-            question = FakeQuiz.getQuestions("Space")[6],
+            question = PreviewQuizData.questions("Space")[6],
             selectedOptionIndex = null,
             eliminatedOptionIndices = setOf(1, 3),
             fiftyFiftyUsed = true,
@@ -454,7 +454,7 @@ private fun QuestionScreenLightPreview() {
 @Composable
 private fun QuestionScreenWrongDarkPreview() {
     AiCrorepatiTheme(darkTheme = true) {
-        val sample = FakeQuiz.getQuestions("Cricket")[6]
+        val sample = PreviewQuizData.questions("Cricket")[6]
         QuestionScreen(
             questionNumber = 7,
             totalQuestions = 10,

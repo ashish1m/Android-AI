@@ -6,6 +6,7 @@
     <string name="crorepati_custom_topic_label">Or type your own</string>
     <string name="crorepati_custom_topic_placeholder">e.g. Indian Cinema, Quantum Physics</string>
     <string name="crorepati_start_button">Start the game</string>
+    <string name="crorepati_retry_button">Retry</string>
     <string name="crorepati_loading_button">Writing your questions…</string>
 
     <string name="crorepati_question_header">Question %1$d for %2$s</string>

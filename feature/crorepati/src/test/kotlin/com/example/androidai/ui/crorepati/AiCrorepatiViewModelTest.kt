@@ -219,12 +219,37 @@ class AiCrorepatiViewModelTest {
         viewModel.events.test {
             viewModel.reportWrongAnswer()
             assertTrue(viewModel.uiState.value.hasReportedCurrentQuestion)
+            assertEquals(1, viewModel.reportedWrongQuestions.size)
+            assertEquals(viewModel.uiState.value.activeTopic, viewModel.reportedWrongQuestions.single().topic)
             val event = awaitItem()
             assertTrue(event is AiCrorepatiUiEvent.ShowMessage)
 
             // Duplicate tap on same question does not emit again
             viewModel.reportWrongAnswer()
             expectNoEvents()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `shareText emits exact Crorepati result text`() = runTest(dispatcher) {
+        viewModel.startGame()
+        advanceUntilIdle()
+
+        viewModel.events.test {
+            viewModel.shareText()
+            val event = awaitItem()
+            assertTrue(event is AiCrorepatiUiEvent.ShareText)
+            val text = (event as AiCrorepatiUiEvent.ShareText).text
+            assertEquals(
+                """
+                I reached ₹0 on my AI Crorepati 💰
+                Topic: Cricket
+                Can you beat me?
+                #31DaysOfAndroidAI
+                """.trimIndent(),
+                text,
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }

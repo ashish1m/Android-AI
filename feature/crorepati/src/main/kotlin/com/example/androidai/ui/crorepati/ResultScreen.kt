@@ -202,7 +202,7 @@ private fun ResultScreenLostDarkPreview() {
         ResultScreen(
             wonPrize = "₹12,50,000",
             topic = "Cricket",
-            missedQuestion = FakeQuiz.getQuestions("Cricket").last(),
+            missedQuestion = PreviewQuizData.questions("Cricket").last(),
             onShare = {},
             onPlayAgain = {},
         )
@@ -216,7 +216,7 @@ private fun ResultScreenLostLightPreview() {
         ResultScreen(
             wonPrize = "₹12,50,000",
             topic = "Indian history",
-            missedQuestion = FakeQuiz.getQuestions("Indian history").last(),
+            missedQuestion = PreviewQuizData.questions("Indian history").last(),
             onShare = {},
             onPlayAgain = {},
         )

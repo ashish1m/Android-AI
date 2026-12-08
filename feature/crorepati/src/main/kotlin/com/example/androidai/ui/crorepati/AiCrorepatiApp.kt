@@ -24,6 +24,7 @@ private const val RESULT_FILE_PREFIX = "crorepati_result_"
 fun AiCrorepatiApp(
     viewModel: AiCrorepatiViewModel = hiltViewModel(),
     onShareImage: suspend (ShareImageRequest) -> Unit = {},
+    onShareText: (String) -> Unit = {},
     onShowMessage: (String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -36,6 +37,7 @@ fun AiCrorepatiApp(
         viewModel.events.collect { event ->
             when (event) {
                 is AiCrorepatiUiEvent.ShowMessage -> onShowMessage(event.message)
+                is AiCrorepatiUiEvent.ShareText -> onShareText(event.text)
             }
         }
     }
@@ -56,6 +58,7 @@ fun AiCrorepatiApp(
                 onTopicSelected = viewModel::selectPresetTopic,
                 onCustomTopicChanged = viewModel::onCustomTopicChanged,
                 onStartGame = viewModel::startGame,
+                errorMessage = uiState.errorMessage,
             )
 
             CrorepatiScreen.Question -> {
@@ -86,25 +89,7 @@ fun AiCrorepatiApp(
                 topic = uiState.activeTopic,
                 missedQuestion = uiState.missedQuestion,
                 captureModifier = captureModifier,
-                onShare = {
-                    coroutineScope.launch {
-                        try {
-                            val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                            onShareImage(
-                                ShareImageRequest(
-                                    bitmap = bitmap,
-                                    subdirectory = RESULT_CACHE_SUBDIRECTORY,
-                                    filePrefix = RESULT_FILE_PREFIX,
-                                    chooserTitle = chooserTitle,
-                                ),
-                            )
-                        } catch (exception: CancellationException) {
-                            throw exception
-                        } catch (exception: Exception) {
-                            viewModel.onShareError(exception.localizedMessage ?: shareErrorFallback)
-                        }
-                    }
-                },
+                onShare = viewModel::shareText,
                 onPlayAgain = viewModel::playAgain,
             )
         }

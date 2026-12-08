@@ -51,6 +51,7 @@ fun TopicScreen(
     onTopicSelected: (String) -> Unit,
     onCustomTopicChanged: (String) -> Unit,
     onStartGame: () -> Unit,
+    errorMessage: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val screenPadding = dimensionResource(R.dimen.crorepati_screen_padding)
@@ -85,6 +86,24 @@ fun TopicScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (errorMessage != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(cardRadius),
+                    color = colors.cardBackground,
+                    border = BorderStroke(
+                        width = dimensionResource(CoreUiR.dimen.border_stroke_thin),
+                        color = colors.wrong,
+                    ),
+                ) {
+                    Text(
+                        text = errorMessage,
+                        modifier = Modifier.padding(cardPadding),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.wrong,
+                    )
+                }
+            }
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -185,7 +204,11 @@ fun TopicScreen(
                 )
             } else {
                 Text(
-                    text = stringResource(R.string.crorepati_start_button),
+                    text = if (errorMessage != null) {
+                        stringResource(R.string.crorepati_retry_button)
+                    } else {
+                        stringResource(R.string.crorepati_start_button)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

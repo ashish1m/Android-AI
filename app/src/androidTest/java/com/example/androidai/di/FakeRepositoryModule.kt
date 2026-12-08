@@ -3,10 +3,12 @@ package com.example.androidai.di
 import com.example.androidai.domain.common.DomainResult
 import com.example.androidai.domain.model.InterviewMemory
 import com.example.androidai.domain.model.InterviewReply
+import com.example.androidai.domain.model.Question
 import com.example.androidai.domain.model.Usage
 import com.example.androidai.domain.repository.GenerativeAiRepository
 import com.example.androidai.domain.repository.InterviewSession
 import com.example.androidai.domain.repository.InterviewSessionFactory
+import com.example.androidai.domain.repository.QuizRepository
 import com.example.androidai.domain.repository.RoastClientFactory
 import com.example.androidai.domain.repository.RoastCodeClient
 import com.example.androidai.domain.service.Style
@@ -51,6 +53,22 @@ class FakeAndroidInterviewSessionFactory @Inject constructor() : InterviewSessio
     }
 }
 
+@Singleton
+class FakeAndroidQuizRepository @Inject constructor() : QuizRepository {
+    override suspend fun generateQuestions(topic: String): DomainResult<List<Question>> =
+        DomainResult.Success(
+            (1..10).map { index ->
+                Question(
+                    question = "Sample question $index about $topic?",
+                    options = listOf("Option A", "Option B", "Option C", "Option D"),
+                    answer = 0,
+                    explanation = "Sample explanation $index.",
+                    level = "easy",
+                )
+            },
+        )
+}
+
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
@@ -75,4 +93,10 @@ abstract class FakeRepositoryModule {
     abstract fun bindInterviewSessionFactory(
         impl: FakeAndroidInterviewSessionFactory,
     ): InterviewSessionFactory
+
+    @Binds
+    @Singleton
+    abstract fun bindQuizRepository(
+        impl: FakeAndroidQuizRepository,
+    ): QuizRepository
 }

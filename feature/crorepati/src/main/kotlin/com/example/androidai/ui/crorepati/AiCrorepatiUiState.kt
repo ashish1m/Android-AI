@@ -6,6 +6,11 @@ sealed interface CrorepatiScreen {
     data object Result : CrorepatiScreen
 }
 
+data class ReportedWrongQuestion(
+    val topic: String,
+    val question: QuizQuestion,
+)
+
 data class QuizQuestion(
     val id: Int,
     val prompt: String,
@@ -21,6 +26,7 @@ data class AiCrorepatiUiState(
     val selectedPresetTopic: String? = DEFAULT_TOPICS.first(),
     val customTopic: String = "",
     val isLoading: Boolean = false,
+    val errorMessage: String? = null,
     val questions: List<QuizQuestion> = emptyList(),
     val currentQuestionIndex: Int = 0,
     val selectedOptionIndex: Int? = null,
