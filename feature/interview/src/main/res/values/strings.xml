@@ -1,0 +1,30 @@
+<resources>
+    <string name="interview_setup_title">Ready for your interview?</string>
+    <string name="interview_setup_subtitle">Choose a topic and settle into a focused practice session.</string>
+    <string name="interview_topic_label">Topic</string>
+    <string name="interview_level_label">Level</string>
+    <string name="interview_start_button">Start interview</string>
+    <string name="interview_starting_title">Starting interview…</string>
+    <string name="interview_question_progress">Question %1$d of %2$d</string>
+    <string name="interview_usage_summary">%1$d input · %2$d output · $%3$s</string>
+    <string name="interview_answer_placeholder">Your answer</string>
+    <string name="interview_send_button">Send</string>
+    <string name="interview_retry_button">Retry</string>
+    <string name="interview_scorecard_title">Your scorecard</string>
+    <string name="interview_session_usage_summary">Session usage: %1$d input · %2$d output · $%3$s</string>
+    <string name="interview_memory_comparison_title">Memory comparison</string>
+    <string name="interview_full_memory_title">Full memory</string>
+    <string name="interview_last_three_turns_title">Last 3 turns</string>
+    <string name="interview_scorecard_unavailable">No scorecard reply is available.</string>
+    <string name="interview_input_tokens_label">Input tokens: %1$d</string>
+    <string name="interview_score_line">Score: %1$s</string>
+    <string name="interview_feedback_line">%1$s: %2$s</string>
+    <string name="interview_strongest_label">Strongest</string>
+    <string name="interview_weakest_label">Weakest</string>
+    <string name="interview_study_next_label">Study next</string>
+    <string name="interview_scorecard_footer">Interviewed by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="interview_share_button">Share</string>
+    <string name="interview_new_button">New interview</string>
+    <string name="interview_share_chooser_title">Share interview scorecard</string>
+    <string name="interview_share_error_fallback">Unable to share the scorecard.</string>
+</resources>

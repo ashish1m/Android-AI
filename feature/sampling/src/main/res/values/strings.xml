@@ -1,0 +1,13 @@
+<resources>
+    <string name="sampling_playground_title">Sampling playground</string>
+    <string name="sampling_temperature_label">Temperature</string>
+    <string name="sampling_top_k_label">Top-K</string>
+    <string name="sampling_top_p_label">Top-P</string>
+    <string name="sampling_probabilities_title">Next word probabilities</string>
+    <string name="pick_20_words_button">Pick 20 words</string>
+    <string name="pick_results_title">Picked 20 words</string>
+    <string name="pick_count_item">%1$s: %2$d</string>
+    <string name="sampling_decimal_value">%1$.2f</string>
+    <string name="sampling_int_value">%1$d</string>
+    <string name="sampling_percentage_value">%1$.1f%%</string>
+</resources>

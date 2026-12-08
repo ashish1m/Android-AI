@@ -1,0 +1,18 @@
+<resources>
+    <string name="roast_my_code_title">Roast My Code</string>
+    <string name="roast_code_label">Kotlin code</string>
+    <string name="roast_code_placeholder">Paste your Kotlin code here…</string>
+    <string name="roast_style_plain">Plain</string>
+    <string name="roast_style_persona">Persona</string>
+    <string name="roast_style_examples">Persona + examples</string>
+    <string name="roast_me_button">Roast me</string>
+    <string name="roasting_button">Roasting…</string>
+    <string name="roast_warming_up">Warming up the roast…</string>
+    <string name="roast_fix_label">Fix</string>
+    <string name="roast_score_label">Score</string>
+    <string name="roast_score_out_of">/10</string>
+    <string name="roast_card_footer">Roasted by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="roast_share_button">Share</string>
+    <string name="roast_share_chooser_title">Share Roast Card</string>
+    <string name="roast_share_error_fallback">Unable to share roast card.</string>
+</resources>

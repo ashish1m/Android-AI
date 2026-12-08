@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="spacing_extra_small">4dp</dimen>
+    <dimen name="spacing_small">8dp</dimen>
+    <dimen name="spacing_medium">16dp</dimen>
+    <dimen name="spacing_large">20dp</dimen>
+    <dimen name="spacing_12">12dp</dimen>
+    <dimen name="spacing_6">6dp</dimen>
+    <dimen name="spacing_5">5dp</dimen>
+    <dimen name="spacing_14">14dp</dimen>
+    <dimen name="border_stroke_thin">1dp</dimen>
+    <dimen name="progress_stroke_thin">2dp</dimen>
+    <dimen name="progress_indicator_small">16dp</dimen>
+    <dimen name="progress_indicator_button">18dp</dimen>
+    <dimen name="waiting_dot_size">7dp</dimen>
+    <dimen name="progress_bar_height">5dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="answer_input_min_height">60dp</dimen>
+    <dimen name="answer_input_max_height">120dp</dimen>
+    <dimen name="word_label_width">92dp</dimen>
+    <dimen name="percentage_label_width">56dp</dimen>
+    <dimen name="probability_bar_height">18dp</dimen>
+    <dimen name="bar_corner_radius">9dp</dimen>
+    <dimen name="roast_button_min_height">52dp</dimen>
+    <dimen name="roast_card_corner_radius">16dp</dimen>
+    <dimen name="roast_code_block_corner_radius">10dp</dimen>
+    <dimen name="roast_card_padding">20dp</dimen>
+</resources>

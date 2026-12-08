@@ -1,7 +1,15 @@
 package com.example.androidai
 
 import android.app.Application
+import com.google.firebase.Firebase
+import com.google.firebase.initialize
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class AndroidAI : Application()
+class AndroidAI : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Firebase.initialize(context = this)
+        AppCheckInstaller.install()
+    }
+}

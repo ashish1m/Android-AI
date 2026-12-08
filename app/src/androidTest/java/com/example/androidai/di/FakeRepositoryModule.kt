@@ -1,6 +1,12 @@
 package com.example.androidai.di
 
+import com.example.androidai.domain.common.DomainResult
+import com.example.androidai.domain.model.InterviewMemory
+import com.example.androidai.domain.model.InterviewReply
+import com.example.androidai.domain.model.Usage
 import com.example.androidai.domain.repository.GenerativeAiRepository
+import com.example.androidai.domain.repository.InterviewSession
+import com.example.androidai.domain.repository.InterviewSessionFactory
 import com.example.androidai.domain.repository.RoastClientFactory
 import com.example.androidai.domain.repository.RoastCodeClient
 import com.example.androidai.domain.service.Style
@@ -18,16 +24,30 @@ class FakeAndroidGenerativeAiRepository @Inject constructor() : GenerativeAiRepo
     var tokenCountResult: Int = 7
     var responseChunks: List<String> = listOf("Hello ", "from Hilt!")
 
-    override suspend fun countTokens(prompt: String): Int = tokenCountResult
+    override suspend fun countTokens(prompt: String): DomainResult<Int> =
+        DomainResult.Success(tokenCountResult)
 
-    override fun generateContentStream(prompt: String): Flow<String> =
-        flowOf(*responseChunks.toTypedArray())
+    override fun generateContentStream(prompt: String): Flow<DomainResult<String>> =
+        flowOf(*responseChunks.map { DomainResult.Success(it) }.toTypedArray())
 }
 
 @Singleton
 class FakeAndroidRoastClientFactory @Inject constructor() : RoastClientFactory {
     override fun create(style: Style): RoastCodeClient = RoastCodeClient {
-        flowOf("Roast: Test roast.\nFix: val x = 1\nScore: 8/10")
+        flowOf(DomainResult.Success("Roast: Test roast.\nFix: val x = 1\nScore: 8/10"))
+    }
+}
+
+@Singleton
+class FakeAndroidInterviewSessionFactory @Inject constructor() : InterviewSessionFactory {
+    override fun create(topic: String, level: String): InterviewSession = object : InterviewSession {
+        override suspend fun ask(message: String, memory: InterviewMemory): DomainResult<InterviewReply> =
+            DomainResult.Success(InterviewReply("What is a Composable?", Usage(input = 1, output = 1)))
+
+        override fun remember(message: String, reply: InterviewReply): DomainResult<Unit> =
+            DomainResult.Success(Unit)
+
+        override fun discard(reply: InterviewReply) = Unit
     }
 }
 
@@ -49,4 +69,10 @@ abstract class FakeRepositoryModule {
     abstract fun bindRoastClientFactory(
         impl: FakeAndroidRoastClientFactory
     ): RoastClientFactory
+
+    @Binds
+    @Singleton
+    abstract fun bindInterviewSessionFactory(
+        impl: FakeAndroidInterviewSessionFactory,
+    ): InterviewSessionFactory
 }

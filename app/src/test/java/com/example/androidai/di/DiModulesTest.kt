@@ -1,6 +1,6 @@
 package com.example.androidai.di
 
-import com.example.androidai.domain.common.DefaultCoroutineDispatchers
+import com.example.androidai.common.DefaultCoroutineDispatchers
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertSame
 import org.junit.Test

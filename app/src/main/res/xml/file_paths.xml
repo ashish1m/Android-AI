@@ -3,4 +3,7 @@
     <cache-path
         name="roast_cards"
         path="roasts/" />
+    <cache-path
+        name="interview_scorecards"
+        path="interview-scorecards/" />
 </paths>
