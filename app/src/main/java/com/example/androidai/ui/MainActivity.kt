@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.androidai.ui.common.CardImageSharer
-import com.example.androidai.ui.interview.MockInterviewerApp
+import com.example.androidai.ui.crorepati.AiCrorepatiApp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MockInterviewerApp(
+            AiCrorepatiApp(
                 onShareImage = { request ->
                     cardImageSharer.share(context = this, request = request)
                 },

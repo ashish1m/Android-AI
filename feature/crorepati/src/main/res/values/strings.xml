@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crorepati_title">AI Crorepati</string>
+    <string name="crorepati_subtitle">Pick any topic. The AI writes the questions.</string>
+    <string name="crorepati_topics_label">Choose a topic</string>
+    <string name="crorepati_custom_topic_label">Or type your own</string>
+    <string name="crorepati_custom_topic_placeholder">e.g. Indian Cinema, Quantum Physics</string>
+    <string name="crorepati_start_button">Start the game</string>
+    <string name="crorepati_loading_button">Writing your questions…</string>
+
+    <string name="crorepati_question_header">Question %1$d for %2$s</string>
+    <string name="crorepati_topic_badge">Topic: %1$s</string>
+    <string name="crorepati_lifeline_fifty_fifty">50:50</string>
+    <string name="crorepati_lifeline_ask_ai">Ask the AI</string>
+    <string name="crorepati_ai_hint_title">AI Hint</string>
+    <string name="crorepati_next_question">Next question</string>
+    <string name="crorepati_see_result">See result</string>
+    <string name="crorepati_report_wrong_answer">Report a wrong answer</string>
+    <string name="crorepati_reported_confirmation">Reported for review. Thanks!</string>
+    <string name="crorepati_report_toast">Thanks! Reported this question for review.</string>
+
+    <string name="crorepati_you_won">You won %1$s</string>
+    <string name="crorepati_result_grand_win">Perfect 10 out of 10! You cleared the AI Crorepati ladder.</string>
+    <string name="crorepati_result_missed_label">Question you missed</string>
+    <string name="crorepati_result_right_answer">Right answer: %1$s. %2$s</string>
+    <string name="crorepati_share_button">Share</string>
+    <string name="crorepati_play_again_button">Play again</string>
+    <string name="crorepati_share_chooser_title">Share your AI Crorepati result</string>
+    <string name="crorepati_share_error_fallback">Unable to share your result.</string>
+</resources>

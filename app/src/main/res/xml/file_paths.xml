@@ -6,4 +6,7 @@
     <cache-path
         name="interview_scorecards"
         path="interview-scorecards/" />
+    <cache-path
+        name="crorepati_results"
+        path="crorepati-results/" />
 </paths>

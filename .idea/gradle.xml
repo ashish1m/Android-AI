@@ -16,6 +16,7 @@
             <option value="$PROJECT_DIR$/core/domain" />
             <option value="$PROJECT_DIR$/core/ui" />
             <option value="$PROJECT_DIR$/feature" />
+            <option value="$PROJECT_DIR$/feature/crorepati" />
             <option value="$PROJECT_DIR$/feature/greeting" />
             <option value="$PROJECT_DIR$/feature/interview" />
             <option value="$PROJECT_DIR$/feature/roast" />
