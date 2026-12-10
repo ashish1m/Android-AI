@@ -138,4 +138,13 @@ class SamplingPlaygroundViewModelTest {
         viewModel.onTemperatureChanged(1.5f)
         assertTrue(viewModel.uiState.value.pickCounts.isEmpty())
     }
+
+    @Test(expected = kotlinx.coroutines.CancellationException::class)
+    fun `pickTwentyWords rethrows CancellationException`() {
+        val failingViewModel = SamplingPlaygroundViewModel(
+            evaluateSampling = EvaluateSamplingUseCase(),
+            pickSampleWords = PickSampleWordsUseCase { throw kotlinx.coroutines.CancellationException("Cancelled") },
+        )
+        failingViewModel.pickTwentyWords()
+    }
 }

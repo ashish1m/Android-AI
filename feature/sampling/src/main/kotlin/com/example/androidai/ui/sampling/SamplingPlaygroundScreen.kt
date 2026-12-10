@@ -105,6 +105,36 @@ fun SamplingPlaygroundContent(
 
             ProbabilityBarsCard(words = uiState.words)
 
+            if (uiState.errorMessage != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(dimensionResource(CoreUiR.dimen.spacing_medium)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreUiR.dimen.spacing_small)),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.error_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Text(
+                            text = uiState.errorMessage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Button(
+                            onClick = onPickTwentyWordsClick,
+                        ) {
+                            Text(text = stringResource(R.string.retry_button))
+                        }
+                    }
+                }
+            }
+
             Button(
                 onClick = onPickTwentyWordsClick,
                 modifier = Modifier.fillMaxWidth(),

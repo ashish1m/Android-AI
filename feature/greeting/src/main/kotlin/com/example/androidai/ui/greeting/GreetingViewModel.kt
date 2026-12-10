@@ -1,4 +1,4 @@
-package com.example.androidai.ui
+package com.example.androidai.ui.greeting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,7 +33,7 @@ sealed interface PromptUiState {
 }
 
 @HiltViewModel
-class MainViewModel @Inject constructor(
+class GreetingViewModel @Inject constructor(
     private val countPromptTokens: CountPromptTokensUseCase,
     private val streamPromptResponse: StreamPromptResponseUseCase,
     private val timeSource: TimeSource = TimeSource.Monotonic

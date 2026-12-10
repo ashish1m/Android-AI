@@ -2,6 +2,9 @@ package com.example.androidai.data.repository
 
 import com.example.androidai.common.CoroutineDispatchers
 import com.example.androidai.data.mapper.toDomainError
+import com.example.androidai.data.model.retryStreamIfNoEmit
+import com.example.androidai.data.model.safeGenerativeModel
+import com.example.androidai.data.network.NetworkChecker
 import com.example.androidai.domain.common.DomainResult
 import com.example.androidai.domain.repository.RoastClientFactory
 import com.example.androidai.domain.repository.RoastCodeClient
@@ -29,15 +32,18 @@ fun interface RawRoastModelFactory {
 
 class FirebaseRawRoastModelFactory @Inject constructor(
     private val firebaseAi: FirebaseAI,
+    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
 ) : RawRoastModelFactory {
     override fun create(style: Style): RawRoastModel {
         val instruction = systemInstructionFor(style)
-        val model = firebaseAi.generativeModel(
+        val model = firebaseAi.safeGenerativeModel(
             modelName = ROAST_MODEL_NAME,
             systemInstruction = instruction?.let { content { text(it) } },
         )
         return RawRoastModel { prompt ->
-            model.generateContentStream(prompt).map { it.text }
+            retryStreamIfNoEmit(isOffline = networkChecker::isOffline) {
+                model.generateContentStream(prompt).map { it.text }
+            }
         }
     }
 }

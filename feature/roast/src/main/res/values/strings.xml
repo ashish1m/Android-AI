@@ -15,4 +15,6 @@
     <string name="roast_share_button">Share</string>
     <string name="roast_share_chooser_title">Share Roast Card</string>
     <string name="roast_share_error_fallback">Unable to share roast card.</string>
+    <string name="error_title">Error</string>
+    <string name="retry_button">Retry</string>
 </resources>

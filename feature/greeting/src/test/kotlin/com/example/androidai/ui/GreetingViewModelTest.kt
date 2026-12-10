@@ -6,6 +6,8 @@ import com.example.androidai.domain.common.DomainResult
 import com.example.androidai.domain.usecase.CountPromptTokensUseCase
 import com.example.androidai.domain.usecase.StreamPromptResponseUseCase
 import com.example.androidai.fakes.FakeGenerativeAiRepository
+import com.example.androidai.ui.greeting.GreetingViewModel
+import com.example.androidai.ui.greeting.PromptUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,19 +30,19 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainViewModelTest {
+class GreetingViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var repository: FakeGenerativeAiRepository
     private lateinit var timeSource: TestTimeSource
-    private lateinit var viewModel: MainViewModel
+    private lateinit var viewModel: GreetingViewModel
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         repository = FakeGenerativeAiRepository()
         timeSource = TestTimeSource()
-        viewModel = MainViewModel(
+        viewModel = GreetingViewModel(
             countPromptTokens = CountPromptTokensUseCase(repository),
             streamPromptResponse = StreamPromptResponseUseCase(repository),
             timeSource = timeSource

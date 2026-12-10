@@ -11,4 +11,5 @@
     <string name="metrics_streaming">TTFT: %1$d ms · Streaming…</string>
     <string name="metrics_complete">TTFT: %1$d ms · Total: %2$s s</string>
     <string name="error_title">Error</string>
+    <string name="retry_button">Retry</string>
 </resources>

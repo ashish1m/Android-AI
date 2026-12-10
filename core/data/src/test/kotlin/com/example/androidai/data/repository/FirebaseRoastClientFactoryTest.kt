@@ -51,7 +51,7 @@ class FirebaseRoastClientFactoryTest {
             client.generateContentStream("val x = a!!").test {
                 assertEquals(DomainResult.Success("Roast: Too"), awaitItem())
                 assertEquals(DomainResult.Success(" many bangs."), awaitItem())
-                assertEquals(DomainResult.Failure(DomainError.Network("Connection lost")), awaitItem())
+                assertEquals(DomainResult.Failure(DomainError.Network("No internet. Connect and tap Retry.")), awaitItem())
                 awaitComplete()
             }
         }

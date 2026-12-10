@@ -5,6 +5,7 @@ import com.example.androidai.domain.model.WordProbability
 import com.example.androidai.domain.usecase.EvaluateSamplingUseCase
 import com.example.androidai.domain.usecase.PickSampleWordsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,7 @@ data class SamplingPlaygroundUiState(
     val topP: Float = MAX_TOP_P,
     val words: List<WordProbability> = emptyList(),
     val pickCounts: Map<String, Int> = emptyMap(),
+    val errorMessage: String? = null,
 ) {
     companion object {
         const val MIN_TEMPERATURE = 0.1f
@@ -102,13 +104,18 @@ class SamplingPlaygroundViewModel @Inject constructor(
 
     fun pickTwentyWords() {
         _uiState.update { current ->
-            val counts = pickSampleWords(
-                temperature = current.temperature.toDouble(),
-                topK = current.topK,
-                topP = current.topP.toDouble(),
-                count = SamplingPlaygroundUiState.PICK_BATCH_SIZE,
-            )
-            current.copy(pickCounts = counts)
+            try {
+                val counts = pickSampleWords(
+                    temperature = current.temperature.toDouble(),
+                    topK = current.topK,
+                    topP = current.topP.toDouble(),
+                    count = SamplingPlaygroundUiState.PICK_BATCH_SIZE,
+                )
+                current.copy(pickCounts = counts, errorMessage = null)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                current.copy(errorMessage = e.message ?: "Failed to pick sample words")
+            }
         }
     }
 
@@ -117,15 +124,32 @@ class SamplingPlaygroundViewModel @Inject constructor(
         topK: Int,
         topP: Float,
         pickCounts: Map<String, Int> = emptyMap(),
-    ): SamplingPlaygroundUiState = SamplingPlaygroundUiState(
-        temperature = temperature,
-        topK = topK,
-        topP = topP,
-        words = evaluateSampling(
-            temperature = temperature.toDouble(),
-            topK = topK,
-            topP = topP.toDouble(),
-        ),
-        pickCounts = pickCounts,
-    )
+    ): SamplingPlaygroundUiState {
+        return try {
+            val words = evaluateSampling(
+                temperature = temperature.toDouble(),
+                topK = topK,
+                topP = topP.toDouble(),
+            )
+            SamplingPlaygroundUiState(
+                temperature = temperature,
+                topK = topK,
+                topP = topP,
+                words = words,
+                pickCounts = pickCounts,
+                errorMessage = null,
+            )
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            SamplingPlaygroundUiState(
+                temperature = temperature,
+                topK = topK,
+                topP = topP,
+                words = emptyList(),
+                pickCounts = pickCounts,
+                errorMessage = e.message ?: "Failed to evaluate sampling probabilities",
+            )
+        }
+    }
 }
+

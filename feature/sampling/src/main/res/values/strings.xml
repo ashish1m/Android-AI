@@ -10,4 +10,6 @@
     <string name="sampling_decimal_value">%1$.2f</string>
     <string name="sampling_int_value">%1$d</string>
     <string name="sampling_percentage_value">%1$.1f%%</string>
+    <string name="error_title">Error</string>
+    <string name="retry_button">Retry</string>
 </resources>

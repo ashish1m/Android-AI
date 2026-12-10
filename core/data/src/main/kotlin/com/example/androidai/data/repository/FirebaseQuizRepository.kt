@@ -4,6 +4,9 @@ import com.example.androidai.common.CoroutineDispatchers
 import com.example.androidai.data.mapper.QuizJsonMapper
 import com.example.androidai.data.mapper.toDomainError
 import com.example.androidai.data.model.QuizModelSpec
+import com.example.androidai.data.model.safeGenerativeModel
+import com.example.androidai.data.model.withRetry
+import com.example.androidai.data.network.NetworkChecker
 import com.example.androidai.domain.common.DomainError
 import com.example.androidai.domain.common.DomainResult
 import com.example.androidai.domain.model.Question
@@ -23,9 +26,10 @@ fun interface QuizModelDataSource {
 
 class FirebaseQuizModelDataSource @Inject constructor(
     private val firebaseAi: FirebaseAI,
+    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
 ) : QuizModelDataSource {
     override suspend fun generateQuizJson(topic: String): String? {
-        val model = firebaseAi.generativeModel(
+        val model = firebaseAi.safeGenerativeModel(
             modelName = QuizModelSpec.MODEL_NAME,
             systemInstruction = content { text(quizMaster) },
             generationConfig = generationConfig {
@@ -33,7 +37,9 @@ class FirebaseQuizModelDataSource @Inject constructor(
                 responseSchema = QuizModelSpec.responseSchema
             },
         )
-        return model.generateContent(QuizConfig.topicPrompt(topic)).text
+        return withRetry(isOffline = networkChecker::isOffline) {
+            model.generateContent(QuizConfig.topicPrompt(topic)).text
+        }
     }
 }
 
@@ -67,9 +73,10 @@ fun interface QuizHintModelDataSource {
 
 class FirebaseQuizHintModelDataSource @Inject constructor(
     private val firebaseAi: FirebaseAI,
+    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
 ) : QuizHintModelDataSource {
     override suspend fun generateHint(topic: String, question: Question): String? {
-        val model = firebaseAi.generativeModel(
+        val model = firebaseAi.safeGenerativeModel(
             modelName = QuizModelSpec.MODEL_NAME,
             systemInstruction = content {
                 text(
@@ -89,7 +96,9 @@ class FirebaseQuizHintModelDataSource @Inject constructor(
             Correct answer: ${question.options.getOrElse(question.answer) { "" }}
             Give one short hint. Do not reveal or quote the correct answer.
         """.trimIndent()
-        return model.generateContent(prompt).text?.trim()
+        return withRetry(isOffline = networkChecker::isOffline) {
+            model.generateContent(prompt).text?.trim()
+        }
     }
 }
 

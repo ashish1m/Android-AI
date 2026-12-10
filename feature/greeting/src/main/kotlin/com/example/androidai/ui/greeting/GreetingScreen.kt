@@ -37,15 +37,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.androidai.core.ui.R as CoreUiR
 import com.example.androidai.feature.greeting.R
-import com.example.androidai.ui.MainViewModel
-import com.example.androidai.ui.PromptUiState
 import com.example.androidai.ui.theme.AndroidAITheme
 import java.util.Locale
 
 @Composable
 fun GreetingScreen(
     modifier: Modifier = Modifier,
-    viewModel: MainViewModel = hiltViewModel(),
+    viewModel: GreetingViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val promptText by viewModel.promptInput.collectAsStateWithLifecycle()
@@ -161,7 +159,10 @@ fun GreetingContent(
                 }
 
                 is PromptUiState.Error -> {
-                    ErrorCard(errorMessage = uiState.errorMessage)
+                    ErrorCard(
+                        errorMessage = uiState.errorMessage,
+                        onRetry = onSendClick,
+                    )
                 }
             }
         }
@@ -238,25 +239,35 @@ private fun ReplyCard(state: PromptUiState.Success) {
 }
 
 @Composable
-private fun ErrorCard(errorMessage: String) {
+private fun ErrorCard(
+    errorMessage: String,
+    onRetry: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
         ),
     ) {
-        Column(modifier = Modifier.padding(dimensionResource(CoreUiR.dimen.spacing_medium))) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(CoreUiR.dimen.spacing_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreUiR.dimen.spacing_small)),
+        ) {
             Text(
                 text = stringResource(R.string.error_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
-            Spacer(modifier = Modifier.height(dimensionResource(CoreUiR.dimen.spacing_extra_small)))
             Text(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer,
             )
+            Button(
+                onClick = onRetry,
+            ) {
+                Text(text = stringResource(R.string.retry_button))
+            }
         }
     }
 }

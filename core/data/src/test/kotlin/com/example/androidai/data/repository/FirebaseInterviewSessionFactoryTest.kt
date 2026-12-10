@@ -81,7 +81,7 @@ class FirebaseInterviewSessionFactoryTest {
 
         val result = session.ask("Start", InterviewMemory.FULL)
 
-        assertEquals(DomainResult.Failure(DomainError.Network("Timeout")), result)
+        assertEquals(DomainResult.Failure(DomainError.Network("No internet. Connect and tap Retry.")), result)
     }
 
     private fun candidateContent(): Content = content("model") { text("Question one?") }

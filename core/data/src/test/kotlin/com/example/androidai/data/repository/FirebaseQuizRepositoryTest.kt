@@ -88,7 +88,7 @@ class FirebaseQuizRepositoryTest {
 
         val result = repository.generateQuestions("Space")
 
-        assertEquals(DomainResult.Failure(DomainError.Network("No internet")), result)
+        assertEquals(DomainResult.Failure(DomainError.Network("No internet. Connect and tap Retry.")), result)
     }
 
     @Test(expected = CancellationException::class)

@@ -11,7 +11,7 @@ class DomainErrorMapperTest {
 
     @Test
     fun `maps IOException to DomainError Network`() {
-        assertEquals(DomainError.Network("Timeout"), IOException("Timeout").toDomainError())
+        assertEquals(DomainError.Network("No internet. Connect and tap Retry."), IOException("Timeout").toDomainError())
     }
 
     @Test

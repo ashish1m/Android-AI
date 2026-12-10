@@ -58,7 +58,7 @@ class FirebaseGenerativeAiRepositoryTest {
 
             val result = repository.countTokens("Test prompt")
 
-            assertEquals(DomainResult.Failure(DomainError.Network("Offline")), result)
+            assertEquals(DomainResult.Failure(DomainError.Network("No internet. Connect and tap Retry.")), result)
         }
 
     @Test
@@ -86,7 +86,7 @@ class FirebaseGenerativeAiRepositoryTest {
             repository.generateContentStream("Greet").test {
                 assertEquals(DomainResult.Success("Hello"), awaitItem())
                 assertEquals(DomainResult.Success(" Gemini"), awaitItem())
-                assertEquals(DomainResult.Failure(DomainError.Network("Dropped")), awaitItem())
+                assertEquals(DomainResult.Failure(DomainError.Network("No internet. Connect and tap Retry.")), awaitItem())
                 awaitComplete()
             }
         }
