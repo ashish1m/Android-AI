@@ -32,7 +32,7 @@ fun interface RawRoastModelFactory {
 
 class FirebaseRawRoastModelFactory @Inject constructor(
     private val firebaseAi: FirebaseAI,
-    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
+    private val networkChecker: NetworkChecker,
 ) : RawRoastModelFactory {
     override fun create(style: Style): RawRoastModel {
         val instruction = systemInstructionFor(style)

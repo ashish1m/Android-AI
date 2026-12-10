@@ -18,7 +18,7 @@ import javax.inject.Inject
 class FirebaseInterviewSessionFactory @Inject constructor(
     private val firebaseAi: FirebaseAI,
     private val dispatchers: CoroutineDispatchers,
-    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
+    private val networkChecker: NetworkChecker,
 ) : InterviewSessionFactory {
     override fun create(topic: String, level: String): InterviewSession =
         FirebaseInterviewSession(

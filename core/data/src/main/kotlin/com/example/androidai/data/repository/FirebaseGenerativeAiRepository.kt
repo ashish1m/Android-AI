@@ -3,7 +3,6 @@ package com.example.androidai.data.repository
 import com.example.androidai.common.CoroutineDispatchers
 import com.example.androidai.data.mapper.toDomainError
 import com.example.androidai.data.model.retryStreamIfNoEmit
-import com.example.androidai.data.model.safeModel
 import com.example.androidai.data.model.withRetry
 import com.example.androidai.data.network.NetworkChecker
 import com.example.androidai.domain.common.DomainResult
@@ -24,8 +23,8 @@ interface GenerativeModelDataSource {
 }
 
 class FirebaseGenerativeModelDataSource @Inject constructor(
-    private val model: GenerativeModel = safeModel,
-    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
+    private val model: GenerativeModel,
+    private val networkChecker: NetworkChecker,
 ) : GenerativeModelDataSource {
     override suspend fun countTokens(prompt: String): Int =
         withRetry(isOffline = networkChecker::isOffline) {

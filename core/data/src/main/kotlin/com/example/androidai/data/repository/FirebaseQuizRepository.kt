@@ -26,7 +26,7 @@ fun interface QuizModelDataSource {
 
 class FirebaseQuizModelDataSource @Inject constructor(
     private val firebaseAi: FirebaseAI,
-    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
+    private val networkChecker: NetworkChecker,
 ) : QuizModelDataSource {
     override suspend fun generateQuizJson(topic: String): String? {
         val model = firebaseAi.safeGenerativeModel(
@@ -73,7 +73,7 @@ fun interface QuizHintModelDataSource {
 
 class FirebaseQuizHintModelDataSource @Inject constructor(
     private val firebaseAi: FirebaseAI,
-    private val networkChecker: NetworkChecker = NetworkChecker.ALWAYS_ONLINE,
+    private val networkChecker: NetworkChecker,
 ) : QuizHintModelDataSource {
     override suspend fun generateHint(topic: String, question: Question): String? {
         val model = firebaseAi.safeGenerativeModel(
