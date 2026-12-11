@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.example.androidai"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -58,6 +60,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     // Hilt
     implementation(libs.hilt.android)
@@ -71,6 +74,10 @@ dependencies {
     implementation(libs.firebase.appcheck)
     debugImplementation(libs.firebase.appcheck.debug)
     releaseImplementation(libs.firebase.appcheck.playintegrity)
+
+    //Gen AI
+    implementation(libs.genai.prompt)
+    implementation(libs.genai.summarization)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

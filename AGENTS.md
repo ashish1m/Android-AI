@@ -11,13 +11,13 @@ The project adheres strictly to **Clean Architecture**, **MVVM (Model-View-ViewM
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                          Feature / UI Layer                            │
-│           (Composables, ViewModels, UI State, UI Events)                │
+│           (Composables, ViewModels, UI State, UI Events)               │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ depends on
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                             Domain Layer                               │
-│     (Pure Kotlin: UseCases, Domain Models, Repository Interfaces)       │
+│     (Pure Kotlin: UseCases, Domain Models, Repository Interfaces)      │
 └───────────────────────────────────▲────────────────────────────────────┘
                                     │ implemented by
                                     │

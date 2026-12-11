@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">AndroidAI</string>
+
+    <string name="can_run_ai_title">Can my phone run AI?</string>
+    <string name="can_run_ai_reading_device">Reading your phone…</string>
+    <string name="can_run_ai_android_api">Android API %1$d</string>
+    <string name="can_run_ai_stat_total_ram">Total RAM</string>
+    <string name="can_run_ai_stat_free_ram">Free RAM</string>
+    <string name="can_run_ai_stat_free_storage">Free storage</string>
+    <string name="can_run_ai_nano_title">Gemini Nano</string>
+    <string name="can_run_ai_nano_checking">Checking Gemini Nano…</string>
+    <string name="can_run_ai_models_title">Local models</string>
+    <string name="can_run_ai_fit_fits">Fits</string>
+    <string name="can_run_ai_fit_tight">Tight</string>
+    <string name="can_run_ai_fit_no_room">No room</string>
+    <string name="can_run_ai_rule_of_thumb">Rule of thumb: model + KV cache ≈ 1.3 × file size; one app should use at most about a third of RAM.</string>
+    <string name="can_run_ai_report_section_title">Report card</string>
+    <string name="can_run_ai_report_biggest_fits">Biggest comfortable fit: %1$s (%2$s)</string>
+    <string name="can_run_ai_report_no_fit">No catalogue model comfortably fits</string>
+    <string name="can_run_ai_report_footer">Checked by my own AI app · #31DaysOfAndroidAI</string>
+    <string name="can_run_ai_share_button">Share report card</string>
+    <string name="can_run_ai_share_chooser_title">Share your phone report</string>
+    <string name="can_run_ai_share_error">Couldn\'t share your report card. Try again.</string>
 </resources>

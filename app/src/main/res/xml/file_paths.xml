@@ -9,4 +9,7 @@
     <cache-path
         name="crorepati_results"
         path="crorepati-results/" />
+    <cache-path
+        name="can_run_ai_reports"
+        path="can-run-ai-reports/" />
 </paths>

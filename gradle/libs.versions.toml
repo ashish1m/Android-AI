@@ -7,14 +7,16 @@ espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.5.0"
-composeBom = "2026.02.01"
+composeBom = "2026.12.00"
 googleServices = "4.6.0"
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 coroutines = "1.11.0"
 turbine = "1.2.1"
 hilt = "2.61"
 ksp = "2.3.15"
 hiltLifecycleViewmodelCompose = "1.4.0"
+genAi = "1.0.0"
+genAiSummarization = "1.0.0-beta1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,8 +48,12 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.r
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+
+genai-prompt = { group = "com.google.mlkit", name = "genai-prompt", version.ref = "genAi" }
+genai-summarization = { group = "com.google.mlkit", name = "genai-summarization", version.ref = "genAiSummarization" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
