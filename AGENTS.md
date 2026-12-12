@@ -1,217 +1,112 @@
 # AI Agent Guidelines & Engineering Guardrails
 
-This document establishes the mandatory architecture, design patterns, coding standards, Test-Driven Development (TDD) workflow, and AI agent guardrails for this multi-module Android codebase.
+This document is the **single source of truth** for architecture, TDD workflow, coding standards, skill precedence, and non-negotiable AI guardrails in this multi-module Android codebase.
 
 ---
 
-## 1. Core Principles & Architecture Overview
+## 1. Skill Routing & Precedence
 
-The project adheres strictly to **Clean Architecture**, **MVVM (Model-View-ViewModel)** with **Unidirectional Data Flow (UDF)**, the **Repository Pattern**, **Test-Driven Development (TDD)**, and **SOLID Principles**.
+Specialized domain checklists live under `.agents/skills/`. Load the relevant `SKILL.md` (and its `references/` on demand) before starting non-trivial work in that domain:
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                          Feature / UI Layer                            │
-│           (Composables, ViewModels, UI State, UI Events)               │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ depends on
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                             Domain Layer                               │
-│     (Pure Kotlin: UseCases, Domain Models, Repository Interfaces)      │
-└───────────────────────────────────▲────────────────────────────────────┘
-                                    │ implemented by
-                                    │
-┌────────────────────────────────────────────────────────────────────────┐
-│                              Data Layer                                │
-│ (Repository Implementations, Local/Remote DataSources, DTOs, Mappers)  │
-└────────────────────────────────────────────────────────────────────────┘
-```
+| Task / Domain | Skill Path | Scope & Notes |
+| :--- | :--- | :--- |
+| App/feature architecture, DI, error strategy | `.agents/skills/architecture/SKILL.md` | Layer boundaries, ViewModel/Repository patterns |
+| Compose UI, M3 theming, navigation, a11y | `.agents/skills/compose-ui/SKILL.md` | State hoisting, side effects, previews, semantics |
+| Kotlin quality, coroutines, Flow, types | `.agents/skills/kotlin-quality/SKILL.md` | Structured concurrency, null safety, collections |
+| Performance, recomposition, ANRs, startup | `.agents/skills/performance/SKILL.md` | Recomposition stability, memory, lazy lists |
+| Security & privacy review (OWASP MASVS) | `.agents/skills/security-audit/SKILL.md` | Secrets, logging, IPC/network/storage hardening |
+| Google Play policy audits | `.agents/skills/play-store/SKILL.md` | **Audit-only**; note its template defaults to personal-loan policy unless user scopes otherwise |
+
+### Precedence Rule (Skills vs. `AGENTS.md`)
+Whenever a generic example in `.agents/skills/` conflicts with this repository's rules, **`AGENTS.md` wins**:
+1. **Domain is mandatory, pure JVM, and DI-annotation-free** (`:core:domain` has zero `android.*`, `androidx.*`, or `javax.inject` imports).
+2. **Use `DomainResult<T>` / `DomainError`** (`:core:common`), not `kotlin.Result<T>` + `AppException`.
+3. **Never swallow `CancellationException`**: avoid naive `runCatching { ... }` in suspend/Repository code unless `CancellationException` is explicitly rethrown.
+4. **Always inject `CoroutineDispatchers`** (`:core:common`) instead of hardcoding `Dispatchers.IO` / `Dispatchers.Default`.
 
 ---
 
-## 2. Test-Driven Development (TDD) Mandatory Workflow
+## 2. Test-Driven Development (TDD) Workflow
 
-AI Agents **MUST** strictly follow the **Red-Green-Refactor** TDD cycle whenever requested to implement any new feature, modify business rules, or refactor existing logic.
+AI Agents **MUST** follow **Red-Green-Refactor** for all new features, business-rule changes, and refactors:
 
-```
-       ┌────────────────────────┐
-       │   1. RED               │
-       │   Write Failing Test   │
-       └───────────┬────────────┘
-                   │
-                   ▼
-       ┌────────────────────────┐
-       │   2. GREEN             │
-       │   Make Test Pass       │
-       └───────────┬────────────┘
-                   │
-                   ▼
-       ┌────────────────────────┐
-       │   3. REFACTOR          │
-       │   Clean & Optimize     │
-       └────────────────────────┘
-```
+1. **RED — Write Failing Unit Tests First**: Define domain/UI contracts first, then write tests covering happy paths, error/failure states, and edge cases before any production logic. Verify the test fails as expected.
+2. **GREEN — Write Minimal Production Code**: Implement only what is needed to pass the failing tests.
+3. **REFACTOR — Clean & Verify**: Refactor for Clean Architecture, SOLID, and Kotlin quality while keeping tests green.
 
-### Mandatory TDD Steps for AI Agents:
-
-1. **Step 1: RED (Write Unit Tests First)**
-   - Define interfaces and contracts first (e.g. Repository interface, UseCase signature, UI State definitions).
-   - Write unit tests **BEFORE** writing any production logic.
-   - Tests must cover:
-     - Expected happy path / success scenarios.
-     - Error handling, invalid inputs, and failure cases.
-     - Edge cases and state transitions.
-   - Verify that tests fail as expected prior to implementation.
-
-2. **Step 2: GREEN (Write Production Implementation)**
-   - Write the **minimum** production implementation required to pass the failing tests.
-   - Do NOT add extraneous un-tested logic during this step.
-
-3. **Step 3: REFACTOR (Optimize & Clean Code)**
-   - Refactor code to align with Clean Architecture, SOLID principles, and style guidelines while maintaining passing test status.
-
-### Layer-Specific Testing Standard:
-- **Domain Tests**: Unit test UseCases with Fakes (not Mocks where possible) for repository dependencies.
-- **Data Tests**: Unit test Repositories and Data Mappers with Fake data sources or MockWebServer.
-- **ViewModel Tests**: Unit test ViewModels using `StandardTestDispatcher` / `UnconfinedTestDispatcher` and `Turbine` for Flow assertion.
+### Testing Standards & Verification Commands
+- **Tooling**: JUnit4, `kotlinx-coroutines-test` (`StandardTestDispatcher` / `UnconfinedTestDispatcher`), `Turbine` for Flow/Channel assertions, and hand-written Fakes (e.g., `FakeGenerativeAiRepository`, `TestCoroutineDispatchers`)—prefer Fakes over mocking libraries.
+- **Commands** (run via `gradlew` on the affected module(s)):
+  - Pure JVM modules: `./gradlew :core:domain:test :core:common:test`
+  - Android library/feature tests: `./gradlew :core:data:testDebugUnitTest` or `./gradlew :feature:<name>:testDebugUnitTest`
+  - Full unit test suite: `./gradlew testDebugUnitTest`
 
 ---
 
-## 3. Multi-Module Rules & Dependency Constraints
+## 3. Multi-Module Architecture & Dependencies
 
-### Module Hierarchy
+Dependency direction is strictly **inward**: `Presentation (:app / :feature:*) → Domain (:core:domain) ← Data (:core:data)`.
 
-1. **`:app`**
-   - **Purpose**: App entry point, Application class, top-level navigation graph, Hilt/Koin root DI bindings.
-   - **Dependencies**: Depends on `:feature:*` modules and `:core:*` modules.
-   - **Rules**: Must contain minimal code; delegates feature implementations to feature modules.
+| Module | Type | Purpose & Allowed Dependencies |
+| :--- | :--- | :--- |
+| **`:app`** | Android App | `Application`, `MainActivity`, top-level navigation, Hilt root DI wiring (including `UseCaseModule`), depends on `:feature:*` and `:core:*`. Keep thin. |
+| **`:feature:<name>`** | Android Library | Screens, ViewModels, `UiState`, `UiEvent` (e.g., `greeting`, `sampling`, `roast`, `interview`, `crorepati`). May depend **only** on `:core:common`, `:core:domain`, `:core:ui`. **Never** depend on `:core:data` or other `:feature:*` modules. |
+| **`:core:domain`** | Pure Kotlin JVM | Pure business logic: `UseCase`s, domain models, repository interfaces. Depends **only** on `:core:common` and `kotlinx-coroutines-core`. Zero Android/DI framework imports. |
+| **`:core:data`** | Android Library | Repository impls, Firebase AI / ML Kit data sources, DTOs/mappers, `DomainErrorMapper`, Hilt `@Binds` modules (`RepositoryModule`, `DispatchersModule`). Depends on `:core:common`, `:core:domain`. |
+| **`:core:ui`** | Android Library | Shared Compose theme, reusable UI components, dimensions/string resources. Depends on `:core:common` and Compose/M3. |
+| **`:core:common`** | Pure Kotlin JVM | Cross-cutting contracts: `DomainResult`, `DomainError`, `CoroutineDispatchers`. |
 
-2. **`:feature:<feature_name>`**
-   - **Purpose**: UI screens, ViewModels, UI state management, feature-specific navigation.
-   - **Dependencies**: May depend on `:core:domain`, `:core:model`, `:core:ui` / `:core:designsystem`, `:core:common`.
-   - **STRICT RULE**: Feature modules **MUST NEVER** depend on other feature modules directly. Use explicit API/Impl module splits or core navigation interfaces for cross-feature navigation.
-
-3. **`:core:domain` (or `:feature:<name>:domain`)**
-   - **Purpose**: Pure business logic, UseCases, Domain Entities, Repository Interfaces.
-   - **Dependencies**: Pure Kotlin only (`kotlin.*`, `kotlinx.coroutines.*`).
-   - **STRICT RULE**: **ZERO** Android framework imports (`android.*`, `androidx.*`). Must compile as a pure JVM library.
-
-4. **`:core:data` (or `:feature:<name>:data`)**
-   - **Purpose**: Data layer implementation, Repository Impls, Data Sources (Room, Retrofit/Ktor), Data Mappers, DTOs.
-   - **Dependencies**: Depends on `:core:domain` (or feature domain) and core network/database modules.
-
-5. **`:core:designsystem` / `:core:ui`**
-   - **Purpose**: Reusable Compose UI components, typography, color palettes, shapes, and themes.
-   - **Dependencies**: Jetpack Compose libraries, Compose Foundation/Material3.
-
-6. **`:core:network` & `:core:database`**
-   - **Purpose**: Infrastructure for remote APIs (Retrofit/Ktor) and local persistence (Room/DataStore).
-
-7. **`:core:common`**
-   - **Purpose**: Cross-cutting utilities, Dispatcher providers, network result wrappers, extensions.
+*(If Room or Retrofit/Ktor modules are added in the future, isolate them behind `:core:data` data sources and keep DTOs/entities inside Data.)*
 
 ---
 
-## 4. SOLID Principles Enforcement
+## 4. SOLID & Layer Standards
 
-AI agents MUST verify every generated or refactored class against SOLID principles:
+- **SRP / ISP / OCP / LSP**:
+  - **UseCases**: Single business action with one public `operator fun invoke(...)` (or `suspend operator fun invoke(...)`). Plain Kotlin constructor (wired via `@Provides` in `:app`'s `UseCaseModule`).
+  - **Repositories**: Interfaces live in `:core:domain`; implementations in `:core:data` act as Single Source of Truth and never leak DTOs, Firebase/MLKit types, or raw exceptions.
+  - **Mappers**: Pure mapping functions/classes converting data-layer payloads and exceptions (`Throwable.toDomainError()`) at layer boundaries.
+- **DIP & Hilt DI**:
+  - `:core:data`: `@Inject constructor(...)` on implementations; bind interfaces with `@Binds` in `@InstallIn(SingletonComponent::class)` modules.
+  - `:feature:*` / `:app`: `@HiltViewModel` + `@Inject constructor(...)` on ViewModels. Never inject `Context`, `Activity`, or Views into ViewModels.
 
-1. **Single Responsibility Principle (SRP)**
-   - ViewModels only manage UI state and handle user actions.
-   - UseCases encapsulate a single business action (one public `operator fun invoke`).
-   - Repositories only orchestrate data synchronization and single source of truth.
-   - Mappers only convert between data models across boundaries (e.g., `DTO -> DomainModel`).
+### A. Presentation / UI Layer (MVVM + UDF + Compose)
+- **State**: Expose `val uiState: StateFlow<MyUiState> = _uiState.asStateFlow()` from a private `MutableStateFlow`. Model state as an immutable `@Immutable data class` (for screens with inputs/streaming/forms) or a `sealed interface` (for mutually exclusive states).
+- **One-off Events**: Use `private val _events = Channel<MyUiEvent>(Channel.BUFFERED)` exposed via `val events: Flow<MyUiEvent> = _events.receiveAsFlow()`.
+- **Composables**:
+  - Split each screen into a **wired container** (`hiltViewModel()`, `collectAsStateWithLifecycle()`, `LaunchedEffect` for events) and a **stateless `*Content` composable** (previewable, `modifier: Modifier = Modifier` as last parameter).
+  - Never put business logic, filtering, or direct repository/usecase calls in `@Composable`.
+  - Use `MaterialTheme.colorScheme` / `MaterialTheme.typography`, `stringResource()`, and `dimensionResource()`—avoid hardcoded colors, text sizes, strings, or dimensions.
+  - Follow `compose-ui` & `performance` rules: stable/immutable parameters, `key =` in `LazyColumn`/`LazyRow`, remembered or method-referenced callbacks (`viewModel::onAction`), `contentDescription` on interactive elements (`null` for decorative), and ≥48dp touch targets.
 
-2. **Open/Closed Principle (OCP)**
-   - Extend functionality via interfaces and composition rather than modifying existing stable classes.
-   - Use polymorphism or strategy patterns for extensible business rules.
+### B. Domain & Data Layers (Coroutines & Error Handling)
+- **Typed Results**: Return `DomainResult<T>` or `Flow<DomainResult<T>>` using `DomainError` (`Network`, `InvalidResponse`, `InvalidState`, `Unknown`).
+- **Cancellation Safety**: Any `try/catch` or `runCatching` in suspend functions or Flows **must rethrow `CancellationException`** (`if (e is CancellationException) throw e`).
+- **Coroutines & Flow Quality**:
+  - Use `viewModelScope.launch` (never `GlobalScope` or unmanaged scopes; never `runBlocking` in production).
+  - Place `.catch` and `.flowOn` upstream of `.collect`.
+  - When converting cold Flows via `stateIn`, prefer `SharingStarted.WhileSubscribed(5_000)`.
+  - Avoid `!!` and unsafe casts outside `when` branches; exhaust sealed types without `else`.
 
-3. **Liskov Substitution Principle (LSP)**
-   - Implementation classes (e.g., `NetworkRepositoryImpl`) must be fully substitutable for their Domain interfaces (`Repository`) without breaking behavioral contracts or throwing unexpected runtime exceptions.
-
-4. **Interface Segregation Principle (ISP)**
-   - Break large interfaces into small, cohesive contracts. Clients should only depend on methods they actually use.
-
-5. **Dependency Inversion Principle (DIP)**
-   - High-level modules (Domain/Presentation) must depend on abstractions (interfaces), never on concrete implementations (Room DB, Retrofit service, etc.).
-   - Always inject dependencies via Hilt/Koin annotations (`@Inject constructor(...)`).
-
----
-
-## 5. Layer Specifications & Best Practices
-
-### A. Presentation / UI Layer (MVVM + Jetpack Compose)
-
-- **Unidirectional Data Flow (UDF)**:
-  - State flows down: ViewModel exposes an immutable `StateFlow<UiState>`.
-  - Events flow up: Composables emit events (`UiEvent` / `UiAction`) to the ViewModel.
-- **UI State**:
-  - Model UI state as an immutable `sealed interface` or `data class`.
-  - Prefer explicit states: `Loading`, `Success(val data: T)`, `Error(val message: String)` or state objects with copy semantics.
-- **ViewModel Rules**:
-  - Expose state as `val uiState: StateFlow<MyUiState> = _uiState.asStateFlow()`.
-  - Keep `MutableStateFlow` private (`private val _uiState = MutableStateFlow(...)`).
-  - Do NOT leak `Context` or Android views into ViewModels.
-  - Execute async operations using `viewModelScope.launch`.
-- **Composable Rules**:
-  - Use `collectAsStateWithLifecycle()` to collect UI state safely in Compose.
-  - Composables must be stateless whenever possible (state hoisting).
-  - Do NOT perform side-effects or call repository/usecase directly inside `@Composable`.
-
-### B. Domain Layer (Pure Business Logic)
-
-- **UseCases**:
-  - Named using verb + noun + `UseCase` (e.g., `GetUserProfileUseCase`, `AuthenticateUserUseCase`).
-  - Expose a single entry point: `suspend operator fun invoke(...): Result<DomainModel>` or `operator fun invoke(...): Flow<DomainModel>`.
-  - Domain entities are plain Kotlin `data class`es or `value class`es.
-- **Repository Contracts**:
-  - Define repository interfaces in Domain (e.g., `interface UserRepository`).
-  - Use domain entities in method signatures, never DTOs or DB entities.
-
-### C. Data Layer (Repository Pattern & Data Sources)
-
-- **Single Source of Truth (SSOT)**:
-  - Repositories mediate between local storage (Room/DataStore) and remote network (Retrofit/Ktor).
-  - Prefer returning `Flow<Result<DomainModel>>` for reactive data streams.
-- **Data Mappers**:
-  - Provide explicit mapper functions or extensions: `NetworkUserDto.toDomain(): User` and `UserEntity.toDomain(): User`.
-  - Never allow API DTOs or DB entities to escape the Data layer.
-- **Threading & Dispatchers**:
-  - Always switch to appropriate dispatchers (`Dispatchers.IO`) in Data Sources or Repositories.
-  - Inject custom `CoroutineDispatchers` wrapper to ensure testability.
+### C. Security & Privacy Hygiene
+- Never hardcode API keys, tokens, or secrets in Kotlin source or `strings.xml`.
+- Never log sensitive user inputs, prompts, tokens, or PII in release builds.
+- Keep release R8/optimization enabled and avoid exporting Android components without explicit validation/permissions.
 
 ---
 
-## 6. Async, Error Handling & Code Quality Standards
-
-1. **Coroutines & Flow**:
-   - Use `StateFlow` for state, `SharedFlow` / `Channel` for one-off events (e.g., navigation, snackbars).
-   - Never use `GlobalScope` or `CoroutineScope(Dispatchers.IO)` directly without proper lifecycle management.
-2. **Error Handling**:
-   - Wrap remote calls and DB operations in type-safe `Result<T>` or `DomainResult<T>`.
-   - Never let raw HTTP exceptions (`HttpException`, `IOException`) propagate to the UI layer; map them to Domain errors.
-3. **Dependency Injection**:
-   - Use Hilt (or Koin) for dependency injection.
-   - Bind repository interfaces in DI modules using `@Binds` or `@Provides`.
-4. **Code Quality**:
-   - Keep files concise and focused.
-   - Avoid hardcoded strings or dimensions in Composables—use `stringResource()` and design system tokens.
-   - Write unit tests for all UseCases, ViewModels, and Repository mappers.
-
----
-
-## 7. Strict AI Guardrails (NON-NEGOTIABLE)
-
-AI Agents assisting in this repository **MUST STRICTLY OBEY** the following guardrails. Any violation is considered a critical error.
+## 5. Strict AI Guardrails (NON-NEGOTIABLE)
 
 | Guardrail Rule | Forbidden Action ❌ | Mandatory Alternative ✅ |
 | :--- | :--- | :--- |
-| **G1: Framework Isolation in Domain** | Importing `android.*` or `androidx.*` in domain modules. | Use pure Kotlin types, standard libraries, or domain abstractions. |
-| **G2: Cross-Feature Coupling** | Directly referencing another `:feature:B` module from `:feature:A`. | Use core navigation interfaces, deep links, or API/Impl module separation. |
-| **G3: Data Model Leakage** | Exposing API DTOs or Room entities to ViewModels or Composables. | Map DTOs/Entities to Domain Models in the Data layer before returning. |
-| **G4: Mutable State Exposure** | Exposing `MutableStateFlow` publicly from ViewModel. | Expose read-only `StateFlow` via `.asStateFlow()`. |
-| **G5: Business Logic in UI** | Writing calculations, filtering, or API logic inside `@Composable` functions. | Move business logic to UseCases/ViewModels. |
-| **G6: Hardcoded Dispatchers** | Hardcoding `Dispatchers.IO` directly inside classes without injection. | Inject a `CoroutineDispatchers` instance for testability. |
-| **G7: Direct DataSource Access** | Accessing DAOs or Retrofit services directly from ViewModels. | Access data only through Repositories and UseCases. |
-| **G8: Monolithic Files** | Creating massive multi-purpose files violating SRP. | Break code into modular, focused files and classes. |
-| **G9: Non-TDD Feature Code** | Writing feature production code before unit tests exist. | Follow Red-Green-Refactor: Write failing unit tests first, then production implementation. |
+| **G1: Domain Isolation** | Importing `android.*`, `androidx.*`, or DI annotations in `:core:domain`. | Pure Kotlin + `kotlinx-coroutines-core` + `:core:common` only; provide UseCases in `:app` DI modules. |
+| **G2: Cross-Feature Coupling** | Depending on `:feature:B` or `:core:data` from `:feature:A`. | Depend only on `:core:domain`, `:core:ui`, `:core:common`; route cross-feature navigation via `:app`. |
+| **G3: Data Model Leakage** | Exposing Firebase/MLKit types, DTOs, or raw exceptions to ViewModels or UI. | Map to Domain models and `DomainResult` / `DomainError` in `:core:data`. |
+| **G4: Mutable State Exposure** | Exposing `MutableStateFlow` / `MutableSharedFlow` publicly from ViewModels. | Keep mutable flows `private`; expose `.asStateFlow()` or `Channel.receiveAsFlow()`. |
+| **G5: Business Logic in UI** | Calculations, parsing, or API/UseCase calls inside `@Composable`. | Keep logic in UseCases/ViewModels; pass state & lambdas to stateless `*Content`. |
+| **G6: Hardcoded Dispatchers** | Hardcoding `Dispatchers.IO` / `Dispatchers.Default` in production classes. | Inject `CoroutineDispatchers` (`:core:common`). |
+| **G7: Direct DataSource Access** | Accessing DataSources or SDK clients directly from ViewModels. | Access data exclusively through Domain Repository interfaces and UseCases. |
+| **G8: Monolithic Files** | Massive multi-purpose files violating SRP. | Split into focused files (Screen, Content, Card/Components, ViewModel, UiState). |
+| **G9: Non-TDD Feature Code** | Writing production feature/domain code before unit tests exist. | Follow Red-Green-Refactor: failing unit tests first, then implementation, then refactor. |
+| **G10: Swallowing Cancellation** | Catching `Throwable`/`Exception` (including `runCatching`) and hiding `CancellationException`. | Explicitly rethrow `CancellationException` before mapping or handling errors. |
+| **G11: Unsafe Secrets & Logs** | Hardcoding secrets or logging sensitive user prompts/PII unguarded. | Use secure build/runtime config and guard or redact sensitive logs. |
