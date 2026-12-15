@@ -21,6 +21,7 @@
             <option value="$PROJECT_DIR$/feature/interview" />
             <option value="$PROJECT_DIR$/feature/roast" />
             <option value="$PROJECT_DIR$/feature/sampling" />
+            <option value="$PROJECT_DIR$/feature/summariser" />
           </set>
         </option>
       </GradleProjectSettings>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="summariser_title">Offline summariser</string>
+    <string name="summariser_status_checking">Checking Gemini Nano…</string>
+    <string name="summariser_status_ready">Gemini Nano ready</string>
+    <string name="summariser_status_downloading">Downloading Gemini Nano... %1$d%%</string>
+    <string name="summariser_status_unavailable">No Gemini Nano on this phone</string>
+    <string name="summariser_allow_cloud">Allow cloud when needed</string>
+    <string name="summariser_input_label">Text to summarise</string>
+    <string name="summariser_input_placeholder">Paste at least 400 characters of text to summarise…</string>
+    <string name="summariser_counter">%1$s chars · ≈ %2$s tokens</string>
+    <string name="summariser_will_use_cloud">Will use the cloud</string>
+    <string name="summariser_button">Summarise</string>
+    <string name="summariser_cancel_button">Cancel</string>
+    <string name="summariser_timing_streaming">First words in %1$d ms…</string>
+    <string name="summariser_timing_done">First words in %1$d ms · done in %2$d ms</string>
+    <string name="summariser_blocked_title">Can\'t summarise yet</string>
+    <string name="summariser_error_title">Couldn\'t summarise</string>
+    <string name="summariser_cloud_source_prefix">Cloud · %1$s</string>
+    <string name="summariser_unknown_error">Something went wrong while summarising. Please try again.</string>
+</resources>

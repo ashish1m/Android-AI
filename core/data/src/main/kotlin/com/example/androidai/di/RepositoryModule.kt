@@ -8,6 +8,7 @@ import com.example.androidai.data.repository.FirebaseQuizRepository
 import com.example.androidai.data.repository.FirebaseQuizHintModelDataSource
 import com.example.androidai.data.repository.FirebaseQuizHintRepository
 import com.example.androidai.data.repository.QuizHintModelDataSource
+import com.example.androidai.data.repository.NanoSummariserSessionFactory
 import com.example.androidai.data.repository.FirebaseRawRoastModelFactory
 import com.example.androidai.data.repository.FirebaseRoastClientFactory
 import com.example.androidai.data.repository.GenerativeModelDataSource
@@ -18,6 +19,7 @@ import com.example.androidai.domain.repository.InterviewSessionFactory
 import com.example.androidai.domain.repository.QuizRepository
 import com.example.androidai.domain.repository.QuizHintRepository
 import com.example.androidai.domain.repository.RoastClientFactory
+import com.example.androidai.domain.repository.SummariserSessionFactory
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -81,4 +83,10 @@ abstract class RepositoryModule {
     abstract fun bindQuizHintRepository(
         impl: FirebaseQuizHintRepository,
     ): QuizHintRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSummariserSessionFactory(
+        impl: NanoSummariserSessionFactory,
+    ): SummariserSessionFactory
 }

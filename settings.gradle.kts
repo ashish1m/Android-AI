@@ -34,4 +34,5 @@ include(
     ":feature:roast",
     ":feature:interview",
     ":feature:crorepati",
+    ":feature:summariser",
 )

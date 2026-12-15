@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":feature:roast"))
     implementation(project(":feature:interview"))
     implementation(project(":feature:crorepati"))
+    implementation(project(":feature:summariser"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

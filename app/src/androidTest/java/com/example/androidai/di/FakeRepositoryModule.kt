@@ -4,6 +4,8 @@ import com.example.androidai.domain.common.DomainResult
 import com.example.androidai.domain.model.InterviewMemory
 import com.example.androidai.domain.model.InterviewReply
 import com.example.androidai.domain.model.Question
+import com.example.androidai.domain.model.SummaryRoute
+import com.example.androidai.domain.model.SummaryStreamEvent
 import com.example.androidai.domain.model.Usage
 import com.example.androidai.domain.repository.GenerativeAiRepository
 import com.example.androidai.domain.repository.InterviewSession
@@ -11,6 +13,8 @@ import com.example.androidai.domain.repository.InterviewSessionFactory
 import com.example.androidai.domain.repository.QuizRepository
 import com.example.androidai.domain.repository.RoastClientFactory
 import com.example.androidai.domain.repository.RoastCodeClient
+import com.example.androidai.domain.repository.SummariserSession
+import com.example.androidai.domain.repository.SummariserSessionFactory
 import com.example.androidai.domain.service.Style
 import dagger.Binds
 import dagger.Module
@@ -69,6 +73,33 @@ class FakeAndroidQuizRepository @Inject constructor() : QuizRepository {
         )
 }
 
+@Singleton
+class FakeAndroidSummariserSessionFactory @Inject constructor() : SummariserSessionFactory {
+    override fun create(): SummariserSession = object : SummariserSession {
+        override suspend fun ensureReady(onProgress: (Float) -> Unit): DomainResult<Boolean> =
+            DomainResult.Success(true)
+
+        override fun chooseRoute(
+            text: String,
+            nanoReady: Boolean,
+            cloudAllowed: Boolean,
+        ): SummaryRoute = SummaryRoute.OnDevice
+
+        override fun summarizeWithFallback(
+            text: String,
+            cloudAllowed: Boolean,
+        ): Flow<DomainResult<SummaryStreamEvent>> = flowOf(
+            DomainResult.Success(SummaryStreamEvent.Source("On this phone · Gemini Nano")),
+            DomainResult.Success(SummaryStreamEvent.Piece("* Sample summary bullet")),
+        )
+
+        override fun summarizeInCloud(text: String): Flow<DomainResult<String>> =
+            flowOf(DomainResult.Success("* Sample cloud bullet"))
+
+        override fun close() = Unit
+    }
+}
+
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
@@ -99,4 +130,10 @@ abstract class FakeRepositoryModule {
     abstract fun bindQuizRepository(
         impl: FakeAndroidQuizRepository,
     ): QuizRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSummariserSessionFactory(
+        impl: FakeAndroidSummariserSessionFactory,
+    ): SummariserSessionFactory
 }

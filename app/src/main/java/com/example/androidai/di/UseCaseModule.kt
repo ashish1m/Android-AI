@@ -4,9 +4,12 @@ import com.example.androidai.domain.repository.GenerativeAiRepository
 import com.example.androidai.domain.repository.InterviewSessionFactory
 import com.example.androidai.domain.repository.QuizRepository
 import com.example.androidai.domain.repository.RoastClientFactory
+import com.example.androidai.domain.repository.SummariserSessionFactory
 import com.example.androidai.domain.usecase.AskInitialInterviewQuestionUseCase
 import com.example.androidai.domain.usecase.CountPromptTokensUseCase
 import com.example.androidai.domain.usecase.CreateInterviewSessionUseCase
+import com.example.androidai.domain.usecase.CreateSummariserSessionUseCase
+import com.example.androidai.domain.usecase.EstimateSummaryTokensUseCase
 import com.example.androidai.domain.usecase.EvaluateFinalInterviewTurnUseCase
 import com.example.androidai.domain.usecase.EvaluateSamplingUseCase
 import com.example.androidai.domain.usecase.GenerateQuizUseCase
@@ -70,4 +73,12 @@ object UseCaseModule {
 
     @Provides
     fun provideParseRoastResponseUseCase() = ParseRoastResponseUseCase()
+
+    @Provides
+    fun provideCreateSummariserSessionUseCase(
+        sessionFactory: SummariserSessionFactory,
+    ) = CreateSummariserSessionUseCase(sessionFactory)
+
+    @Provides
+    fun provideEstimateSummaryTokensUseCase() = EstimateSummaryTokensUseCase()
 }

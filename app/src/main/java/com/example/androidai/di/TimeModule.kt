@@ -1,5 +1,7 @@
 package com.example.androidai.di
 
+import android.os.SystemClock
+import com.example.androidai.common.ElapsedTimeClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -12,4 +14,8 @@ object TimeModule {
 
     @Provides
     fun provideTimeSource(): TimeSource = TimeSource.Monotonic
+
+    @Provides
+    fun provideElapsedTimeClock(): ElapsedTimeClock =
+        ElapsedTimeClock { SystemClock.elapsedRealtime() }
 }
