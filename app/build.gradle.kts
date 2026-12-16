@@ -80,6 +80,9 @@ dependencies {
     implementation(libs.genai.prompt)
     implementation(libs.genai.summarization)
 
+    //LiteRT-LM
+    implementation(libs.litertlm.android)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

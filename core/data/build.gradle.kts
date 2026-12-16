@@ -37,6 +37,9 @@ dependencies {
     implementation(libs.genai.prompt)
     implementation(libs.genai.summarization)
 
+    //LiteRT-LM
+    implementation(libs.litertlm.android)
+
     //Coroutine
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.guava)

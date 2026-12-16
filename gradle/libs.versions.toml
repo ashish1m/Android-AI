@@ -17,6 +17,7 @@ ksp = "2.3.15"
 hiltLifecycleViewmodelCompose = "1.4.0"
 genAi = "1.0.0"
 genAiSummarization = "1.0.0-beta1"
+liteRTLM = "0.20.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -51,6 +52,8 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+
+litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "liteRTLM" }
 
 genai-prompt = { group = "com.google.mlkit", name = "genai-prompt", version.ref = "genAi" }
 genai-summarization = { group = "com.google.mlkit", name = "genai-summarization", version.ref = "genAiSummarization" }

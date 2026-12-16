@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.androidai.ui.summariser.OfflineSummariserScreen
+import com.example.androidai.ui.chat.OnDeviceChatScreen
 import com.example.androidai.ui.theme.AndroidAITheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AndroidAITheme {
-                OfflineSummariserScreen()
+                OnDeviceChatScreen()
             }
         }
     }
